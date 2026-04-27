@@ -1,0 +1,1127 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: listings
+    description: Closet listing operations
+  - name: trust
+    description: Trust and authenticity summaries
+  - name: saved-searches
+    description: Saved search and alert operations
+  - name: buyer
+    description: Buyer personalization operations
+  - name: offers
+    description: Offer-making operations
+  - name: sellers
+    description: Seller profile and follow operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /listings:
+    get:
+      operationId: listListings
+      tags: [listings]
+      summary: List active closet listings
+      responses:
+        "200":
+          description: Listings returned
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Listing"
+    post:
+      operationId: createListing
+      tags: [listings]
+      summary: Create a verified secondhand listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateListingInput"
+      responses:
+        "201":
+          description: Listing created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Listing"
+        "400":
+          description: Invalid listing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /listings/{id}:
+    get:
+      operationId: getListing
+      tags: [listings]
+      summary: Get a single listing
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Listing returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Listing"
+        "404":
+          description: Listing not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateListing
+      tags: [listings]
+      summary: Update a listing
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateListingInput"
+      responses:
+        "200":
+          description: Listing updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Listing"
+        "404":
+          description: Listing not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /trust/closet-report:
+    get:
+      operationId: getClosetReport
+      tags: [trust]
+      summary: Get closet realism and trust metrics
+      responses:
+        "200":
+          description: Closet report returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClosetReport"
+  /trust/activity:
+    get:
+      operationId: listTrustActivity
+      tags: [trust]
+      summary: Recent authenticity activity
+      responses:
+        "200":
+          description: Activity returned
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrustActivity"
+  /saved-searches:
+    get:
+      operationId: listSavedSearches
+      tags: [saved-searches]
+      summary: List saved brand and size alerts
+      responses:
+        "200":
+          description: Saved searches returned
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SavedSearch"
+    post:
+      operationId: createSavedSearch
+      tags: [saved-searches]
+      summary: Create a saved search alert
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSavedSearchInput"
+      responses:
+        "201":
+          description: Saved search created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedSearch"
+        "400":
+          description: Invalid saved search
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /saved-searches/{id}:
+    delete:
+      operationId: deleteSavedSearch
+      tags: [saved-searches]
+      summary: Delete a saved search alert
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Saved search deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedSearch"
+        "404":
+          description: Saved search not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /buyer/recommendations:
+    get:
+      operationId: getBuyerRecommendations
+      tags: [buyer]
+      summary: Recommended listings for the buyer
+      responses:
+        "200":
+          description: Recommended listings returned
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BuyerRecommendation"
+  /listings/{id}/offers:
+    get:
+      operationId: listListingOffers
+      tags: [offers]
+      summary: List offers on a listing
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Offers returned
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Offer"
+    post:
+      operationId: createListingOffer
+      tags: [offers]
+      summary: Make an offer on a listing
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOfferInput"
+      responses:
+        "201":
+          description: Offer created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Offer"
+        "400":
+          description: Invalid offer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Listing not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /listings/{id}/boost:
+    post:
+      operationId: boostListing
+      tags: [listings]
+      summary: Boost a listing for 7 days
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BoostListingInput"
+      responses:
+        "200":
+          description: Listing boosted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Listing"
+        "403":
+          description: Caller is not the seller
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Listing not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Listing cannot be boosted (not active or already boosted)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /trades:
+    get:
+      operationId: listTrades
+      tags: [trades]
+      summary: List trades for a user
+      parameters:
+        - in: query
+          name: user
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Trades returned
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Trade"
+    post:
+      operationId: createTrade
+      tags: [trades]
+      summary: Propose a trade
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTradeInput"
+      responses:
+        "201":
+          description: Trade created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trade"
+        "400":
+          description: Invalid trade
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Listing not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /trades/{id}:
+    patch:
+      operationId: updateTrade
+      tags: [trades]
+      summary: Update a trade (accept, decline, pay shipping, mark shipped)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTradeInput"
+      responses:
+        "200":
+          description: Trade updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trade"
+        "400":
+          description: Invalid action
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not allowed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Trade not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /sellers/{name}/verification:
+    get:
+      operationId: getSellerVerification
+      tags: [sellers]
+      summary: Get a seller's persistent verification code and verified status
+      parameters:
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Verification info returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerVerification"
+  /sellers/{name}:
+    get:
+      operationId: getSellerProfile
+      tags: [sellers]
+      summary: Get a seller profile and their listings
+      parameters:
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Seller returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerProfile"
+        "404":
+          description: Seller not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /sellers/{name}/follow:
+    post:
+      operationId: followSeller
+      tags: [sellers]
+      summary: Follow a seller
+      parameters:
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Seller followed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerProfile"
+    delete:
+      operationId: unfollowSeller
+      tags: [sellers]
+      summary: Unfollow a seller
+      parameters:
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Seller unfollowed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerProfile"
+  /sellers/following:
+    get:
+      operationId: listFollowedSellers
+      tags: [sellers]
+      summary: Sellers the current viewer follows
+      responses:
+        "200":
+          description: Followed sellers returned
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SellerProfile"
+  /referral-signups:
+    post:
+      operationId: createReferralSignup
+      tags: [sellers]
+      summary: Record that a new user joined using a seller's referral code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReferralSignupInput"
+      responses:
+        "201":
+          description: Signup recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReferralSignup"
+        "400":
+          description: Invalid code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /sellers/{name}/referrals:
+    get:
+      operationId: listSellerReferrals
+      tags: [sellers]
+      summary: List a seller's referral signups
+      parameters:
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Signups
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReferralSignup"
+  /admin/referral-signups:
+    get:
+      operationId: adminListReferralSignups
+      tags: [sellers]
+      summary: Admin — list every referral signup
+      parameters:
+        - in: header
+          name: x-admin-token
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Signups
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReferralSignup"
+        "401":
+          description: Bad token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/referral-signups/{id}/decide:
+    post:
+      operationId: adminDecideReferralSignup
+      tags: [sellers]
+      summary: Admin — grant or deny credits for a referral signup
+      parameters:
+        - in: header
+          name: x-admin-token
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminDecideReferralInput"
+      responses:
+        "200":
+          description: Decided
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReferralSignup"
+        "401":
+          description: Bad token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+    BoostListingInput:
+      type: object
+      required: [sellerName]
+      properties:
+        sellerName:
+          type: string
+          description: Must match the listing's seller (acts as ownership check)
+    ListingStatus:
+      type: string
+      enum: [draft, active, flagged, sold]
+    VerificationStatus:
+      type: string
+      enum: [needs_review, verified, flagged]
+    ProofSet:
+      type: object
+      properties:
+        frontPhoto:
+          type: string
+        backPhoto:
+          type: string
+        tagPhoto:
+          type: string
+        motionVideo:
+          type: string
+        codeIncluded:
+          type: boolean
+      required:
+        - frontPhoto
+        - backPhoto
+        - tagPhoto
+        - motionVideo
+        - codeIncluded
+    Listing:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        brand:
+          type: string
+        size:
+          type: string
+        category:
+          type: string
+        price:
+          type: number
+        condition:
+          type: string
+        sellerName:
+          type: string
+        whySelling:
+          type: string
+        wornCount:
+          type: string
+        verificationCode:
+          type: string
+        verificationStatus:
+          $ref: "#/components/schemas/VerificationStatus"
+        status:
+          $ref: "#/components/schemas/ListingStatus"
+        proof:
+          $ref: "#/components/schemas/ProofSet"
+        trustSignals:
+          type: array
+          items:
+            type: string
+        riskFlags:
+          type: array
+          items:
+            type: string
+        boostedUntil:
+          type: string
+          nullable: true
+        discountPercent:
+          type: number
+        createdAt:
+          type: string
+      required:
+        - id
+        - title
+        - brand
+        - size
+        - category
+        - price
+        - condition
+        - sellerName
+        - whySelling
+        - wornCount
+        - verificationCode
+        - verificationStatus
+        - status
+        - proof
+        - trustSignals
+        - riskFlags
+        - boostedUntil
+        - discountPercent
+        - createdAt
+    CreateListingInput:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 2
+        brand:
+          type: string
+          minLength: 1
+        size:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          minLength: 1
+        price:
+          type: number
+          minimum: 1
+        condition:
+          type: string
+          minLength: 1
+        sellerName:
+          type: string
+          minLength: 1
+        whySelling:
+          type: string
+          minLength: 8
+        wornCount:
+          type: string
+          minLength: 1
+        proof:
+          $ref: "#/components/schemas/ProofSet"
+      required:
+        - title
+        - brand
+        - size
+        - category
+        - price
+        - condition
+        - sellerName
+        - whySelling
+        - wornCount
+        - proof
+    UpdateListingInput:
+      type: object
+      properties:
+        status:
+          $ref: "#/components/schemas/ListingStatus"
+        verificationStatus:
+          $ref: "#/components/schemas/VerificationStatus"
+        discountPercent:
+          type: number
+          minimum: 0
+          maximum: 90
+        actorName:
+          type: string
+          description: "Display name of the requesting user; must match seller for non-buyer-only updates."
+    ClosetReport:
+      type: object
+      properties:
+        activeListings:
+          type: number
+        listingLimit:
+          type: number
+        trustScore:
+          type: number
+        verifiedListings:
+          type: number
+        flaggedListings:
+          type: number
+        closetRealism:
+          type: string
+        cooldownNotice:
+          type: string
+        strongestSignals:
+          type: array
+          items:
+            type: string
+      required:
+        - activeListings
+        - listingLimit
+        - trustScore
+        - verifiedListings
+        - flaggedListings
+        - closetRealism
+        - cooldownNotice
+        - strongestSignals
+    TrustActivity:
+      type: object
+      properties:
+        id:
+          type: string
+        message:
+          type: string
+        severity:
+          type: string
+          enum: [positive, neutral, warning]
+        createdAt:
+          type: string
+      required:
+        - id
+        - message
+        - severity
+        - createdAt
+    SavedSearch:
+      type: object
+      properties:
+        id:
+          type: string
+        brand:
+          type: string
+        size:
+          type: string
+        maxPrice:
+          type: number
+          nullable: true
+        alertsEnabled:
+          type: boolean
+        matchCount:
+          type: number
+        createdAt:
+          type: string
+      required:
+        - id
+        - brand
+        - size
+        - maxPrice
+        - alertsEnabled
+        - matchCount
+        - createdAt
+    CreateSavedSearchInput:
+      type: object
+      properties:
+        brand:
+          type: string
+          minLength: 1
+        size:
+          type: string
+          minLength: 1
+        maxPrice:
+          type: number
+          minimum: 1
+        alertsEnabled:
+          type: boolean
+      required:
+        - brand
+        - size
+    BuyerRecommendation:
+      type: object
+      properties:
+        listing:
+          $ref: "#/components/schemas/Listing"
+        score:
+          type: number
+        reasons:
+          type: array
+          items:
+            type: string
+      required:
+        - listing
+        - score
+        - reasons
+    OfferStatus:
+      type: string
+      enum: [pending, accepted, declined, withdrawn]
+    Offer:
+      type: object
+      properties:
+        id:
+          type: string
+        listingId:
+          type: string
+        buyerName:
+          type: string
+        amount:
+          type: number
+        message:
+          type: string
+        status:
+          $ref: "#/components/schemas/OfferStatus"
+        createdAt:
+          type: string
+      required:
+        - id
+        - listingId
+        - buyerName
+        - amount
+        - message
+        - status
+        - createdAt
+    CreateOfferInput:
+      type: object
+      properties:
+        buyerName:
+          type: string
+          minLength: 1
+        amount:
+          type: number
+          minimum: 1
+        message:
+          type: string
+      required:
+        - buyerName
+        - amount
+    SellerProfile:
+      type: object
+      required:
+        - name
+        - bio
+        - followerCount
+        - followingCount
+        - listingCount
+        - soldCount
+        - isFollowing
+        - joinedAt
+        - isVerifiedSeller
+        - rating
+        - reviewCount
+        - creditBalance
+        - listings
+      properties:
+        name:
+          type: string
+        bio:
+          type: string
+        followerCount:
+          type: number
+        followingCount:
+          type: number
+        listingCount:
+          type: number
+        soldCount:
+          type: number
+        isFollowing:
+          type: boolean
+        joinedAt:
+          type: string
+        isVerifiedSeller:
+          type: boolean
+        rating:
+          type: number
+        reviewCount:
+          type: number
+        referralCode:
+          type: string
+          nullable: true
+        creditBalance:
+          type: number
+        listings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Listing"
+    ReferralSignup:
+      type: object
+      required:
+        - id
+        - refererName
+        - newUserName
+        - code
+        - status
+        - creditsGranted
+        - createdAt
+      properties:
+        id:
+          type: string
+        refererName:
+          type: string
+        newUserName:
+          type: string
+        code:
+          type: string
+        status:
+          type: string
+          enum: [pending, granted, denied]
+        creditsGranted:
+          type: number
+        decidedAt:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+    CreateReferralSignupInput:
+      type: object
+      required:
+        - code
+        - newUserName
+      properties:
+        code:
+          type: string
+          minLength: 3
+        newUserName:
+          type: string
+          minLength: 1
+    AdminDecideReferralInput:
+      type: object
+      required:
+        - action
+      properties:
+        action:
+          type: string
+          enum: [grant, deny]
+        credits:
+          type: number
+          minimum: 0
+    TradeStatus:
+      type: string
+      enum: [pending, accepted, declined, cancelled, shipped, completed]
+    Trade:
+      type: object
+      required:
+        - id
+        - fromUser
+        - toUser
+        - offeredListingId
+        - requestedListingId
+        - message
+        - shippingPriceFrom
+        - shippingPriceTo
+        - status
+        - fromShippingPaid
+        - toShippingPaid
+        - fromShipped
+        - toShipped
+        - createdAt
+      properties:
+        id:
+          type: string
+        fromUser:
+          type: string
+        toUser:
+          type: string
+        offeredListingId:
+          type: string
+        requestedListingId:
+          type: string
+        offeredListing:
+          $ref: "#/components/schemas/Listing"
+        requestedListing:
+          $ref: "#/components/schemas/Listing"
+        message:
+          type: string
+        shippingPriceFrom:
+          type: number
+        shippingPriceTo:
+          type: number
+        status:
+          $ref: "#/components/schemas/TradeStatus"
+        fromShippingPaid:
+          type: boolean
+        toShippingPaid:
+          type: boolean
+        fromShipped:
+          type: boolean
+        toShipped:
+          type: boolean
+        createdAt:
+          type: string
+    CreateTradeInput:
+      type: object
+      required: [fromUser, offeredListingId, requestedListingId]
+      properties:
+        fromUser:
+          type: string
+          minLength: 1
+        offeredListingId:
+          type: string
+        requestedListingId:
+          type: string
+        message:
+          type: string
+    UpdateTradeInput:
+      type: object
+      required: [actorName, action]
+      properties:
+        actorName:
+          type: string
+          minLength: 1
+        action:
+          type: string
+          enum: [accept, decline, cancel, pay_shipping, mark_shipped]
+    SellerVerification:
+      type: object
+      required: [name, verificationCode, salesCount, isVerifiedSeller, salesUntilVerified]
+      properties:
+        name:
+          type: string
+        verificationCode:
+          type: string
+        salesCount:
+          type: number
+        isVerifiedSeller:
+          type: boolean
+        salesUntilVerified:
+          type: number
